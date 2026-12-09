@@ -149,17 +149,29 @@ async function fetchCuisines() {
 
 async function initCuisines() {
   const cuisines = await fetchCuisines();
+  const pageSize = 10;
+  let visibleCount = pageSize;
+  const container = document.querySelector("#cuisine-filters");
+  const viewMore = document.querySelector("#view-more-cuisines");
 
-  renderCuisineFilters(cuisines);
+  function renderVisibleCuisines() {
+    renderCuisineFilters(cuisines.slice(0, visibleCount), filters.area);
+    viewMore.hidden = visibleCount >= cuisines.length;
+  }
 
-  const container = document.querySelector(
-    "#cuisine-filters"
-  );
+  renderVisibleCuisines();
+
+  viewMore.addEventListener("click", function () {
+    const firstNewCuisine = visibleCount + 1; // All Cuisines is first.
+    visibleCount += pageSize;
+    renderVisibleCuisines();
+    container.children[firstNewCuisine]?.focus();
+  });
 
   container.addEventListener("click", function (e) {
     if (e.target.classList.contains("cuisine-filter-btn")) {
       filters.area = e.target.dataset.cuisine;
-      renderCuisineFilters(cuisines, filters.area);
+      renderVisibleCuisines();
       loadMeals();
     }
   });
